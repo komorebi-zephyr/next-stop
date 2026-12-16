@@ -75,6 +75,7 @@ npm run serve          # http://localhost:8000
 | --- | --- |
 | 车次、日期、电话、标题 | `src/guides/lushan/data.mjs` 的 `TRIP` |
 | 每天的行程 / 1/2 三条路线 | `src/guides/lushan/data.mjs` 的 `DAYS`（`routes`） |
+| 整篇线路切换（如呼伦贝尔北线/阿尔山线） | `TRIP.lines` + 每天 `routes` 用同 id，景点带 `line`（见 `src/guides/hulunbuir/data.mjs`） |
 | 景点文案、用时、拍照点、替代点 | `src/guides/lushan/data.mjs` 的 `SPOTS` |
 | 地图搜索词与城市 | `src/guides/lushan/data.mjs` 的 `MAP` |
 | 行前清单 | `src/guides/lushan/data.mjs` 的 `CHECKLIST` |
@@ -102,6 +103,7 @@ localStorage 键（`app.js` 读 `<html data-guide>` 拼前缀，庐山的键名�
 
 ```
 <slug>.trip.checklist.v1
+<slug>.trip.line.v1
 <slug>.trip.budget.v1
 <slug>.trip.cover.v1
 <slug>.trip.spotcover.v1.<景点slug>

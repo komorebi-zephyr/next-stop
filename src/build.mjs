@@ -154,23 +154,41 @@ function buildGuide(g) {
     written.push(file);
   };
   const pg = (o) => page({ ...o, hubHash: HUB_HASH, hubNumeric: HUB_NUM });
+  const LINES = Array.isArray(TRIP.lines) && TRIP.lines.length > 1 ? TRIP.lines : null;
+  const lineOf = (s) => LINES ? s.line : '';
+  const lineLabel = (id) => (LINES && LINES.find(l => l.id === id) || {}).label || '';
 
   /* ---------------- 首页 ---------------- */
+  const homeCards = LINES
+    ? `${R.lineSeg(LINES)}
+${LINES.map((l, i) => `<div class="line-panel" data-line-panel="${l.id}"${i === 0 ? '' : ' hidden'}>
+  ${l.desc ? `<p class="line-desc">${l.desc}</p>` : ''}
+  ${DAYS.map(d => R.dayCard(R.dayView(d, l.id))).join('\n  ')}
+</div>`).join('\n')}`
+    : DAYS.map(R.dayCard).join('\n  ');
   write('index.html', pg({
     guide: g.slug,
     title: `${TRIP.name}｜行程总览`,
     desc: TRIP.summary,
     body: `${R.masthead(tools)}
 <div class="wrap home">
-  ${DAYS.map(R.dayCard).join('\n  ')}
+  ${homeCards}
 </div>`,
     footer: R.foot()
   }));
 
   /* ---------------- 每天 ---------------- */
   DAYS.forEach(d => {
-    const short = d.theme.split(' · ')[0];
-    const body = `<div class="wrap">
+    const first = LINES ? d.routes[0] : d;
+    const short = first.theme.split(' · ')[0];
+    const body = LINES
+      ? `<div class="wrap">
+  <div class="page-head">
+    <span class="eyebrow">第 ${d.n} 天 · ${d.date} ${d.week}</span>
+  </div>
+  ${R.lineDay(d, LINES)}
+</div>`
+      : `<div class="wrap">
   <div class="page-head">
     <span class="eyebrow">第 ${d.n} 天 · ${d.date} ${d.week}</span>
     <h1 class="page-title">${d.theme}</h1>
@@ -184,29 +202,40 @@ function buildGuide(g) {
   <p class="note" style="margin-top:18px">${d.note}</p>
 
 </div>`;
+    const desc = (LINES ? d.routes.map(r => r.lead) : [first.lead]).join(' / ').replace(/<[^>]+>/g, '');
 
     write(`day-${d.n}.html`, pg({
       guide: g.slug,
       title: `第 ${d.n} 天 · ${d.date} ${short}｜${TRIP.name}`,
-      desc: d.lead.replace(/<[^>]+>/g, ''),
+      desc,
       body,
       ...back,
-      barTitle: `第 ${d.n} 天 · ${short}`
+      barTitle: LINES ? `第 ${d.n} 天 · ${d.date}` : `第 ${d.n} 天 · ${short}`
     }));
   });
 
   /* ---------------- 景点索引 ---------------- */
   if (has.spots) {
     const names = SPOTS.map(s => s.name.split(' · ')[0]).join('、');
+    const spotGroups = (lineId) => DAYS.map(d => {
+      const rows = SPOTS.filter(s => s.day === d.n && (!lineId || lineOf(s) === lineId));
+      return rows.length ? `
+  <div class="sub-h">第 ${d.n} 天 · ${d.date}</div>
+  ${rows.map(R.spotRow).join('\n  ')}` : '';
+    }).join('');
+    const list = LINES
+      ? `${R.lineSeg(LINES)}
+${LINES.map((l, i) => `<div class="line-panel" data-line-panel="${l.id}"${i === 0 ? '' : ' hidden'}>
+  ${l.desc ? `<p class="line-desc">${l.desc}</p>` : ''}${spotGroups(l.id)}
+</div>`).join('\n')}`
+      : spotGroups('');
     const body = `<div class="wrap">
   <div class="page-head">
     <span class="eyebrow">景点 / SPOTS</span>
-    <h1 class="page-title">这趟会去的 ${SPOTS.length} 个点</h1>
+    <h1 class="page-title">${TRIP.spotsTitle || `这趟会去的 ${SPOTS.length} 个点`}</h1>
     <p class="page-lead">${TRIP.spotsLead}</p>
   </div>
-  ${DAYS.map(d => `
-  <div class="sub-h">第 ${d.n} 天 · ${d.date}</div>
-  ${SPOTS.filter(s => s.day === d.n).map(R.spotRow).join('\n  ')}`).join('')}
+  ${LINES ? '' : ''}${list}
   ${TRIP.spotsNote ? `<p class="note" style="margin-top:18px">${TRIP.spotsNote}</p>` : ''}
 </div>`;
 
@@ -222,11 +251,12 @@ function buildGuide(g) {
 
   /* ---------------- 景点详情 ---------------- */
   SPOTS.forEach(s => {
+    const dayHref = `day-${s.day}.html${lineOf(s) ? '#' + lineOf(s) : ''}`;
     const body = `<div class="wrap">
-  ${crumbs([{ label: '行程', href: 'index.html' }, { label: `第 ${s.day} 天`, href: `day-${s.day}.html` }, { label: s.name }])}
+  ${crumbs([{ label: '行程', href: 'index.html' }, { label: `第 ${s.day} 天`, href: dayHref }, { label: s.name }])}
   ${R.spotCover(s)}
   <div class="hero-line">
-    <span class="eyebrow">第 ${s.day} 天 · ${s.where}</span>
+    <span class="eyebrow">第 ${s.day} 天${lineOf(s) ? ' · ' + lineLabel(lineOf(s)) : ''} · ${s.where}</span>
     <h1>${s.maps ? R.mlinkSegs(s.name, s.maps) : R.mlink(s.name, s.name.split(' · ')[0])}</h1>
     <p class="page-lead">${s.lead}</p>
     <div class="chips">${s.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
@@ -268,7 +298,7 @@ function buildGuide(g) {
       title: `${s.name} · 第 ${s.day} 天｜${TRIP.name}`,
       desc: s.lead,
       body,
-      back: `day-${s.day}.html`,
+      back: dayHref,
       backLabel: `返回第 ${s.day} 天`,
       barTitle: s.name
     }));

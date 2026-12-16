@@ -111,7 +111,7 @@ ${bar}
 <main id="main">${body}</main>
 ${footer}
 ${SPRITE}
-<noscript><style>.seg{display:none}.route[hidden]{display:block}</style></noscript>
+<noscript><style>.seg{display:none}.route[hidden]{display:block}.line-panel[hidden]{display:block}</style></noscript>
 <script src="assets/app.js" defer></script>
 </body>
 </html>`;
@@ -233,6 +233,35 @@ export function createRenderer({ TRIP, MAP, SPOTS, DAYS, CHECKLIST }) {
       </svg>`;
   }
 
+  /* 整条线路切换：几天的行程一起换，按钮不用 tab 角色，避免和页内路线切换脚本冲突 */
+  function lineSeg(lines) {
+    return `<div class="seg line-seg" data-line-seg role="group" aria-label="选一条线路">${lines.map((l, i) => `<button type="button" data-line="${l.id}" aria-pressed="${i === 0}">${l.label}<em>${l.tag || ''}</em></button>`).join('')}</div>`;
+  }
+
+  function dayView(d, id) {
+    const r = (d.routes || []).find(x => x.id === id) || {};
+    return { ...d, ...r };
+  }
+
+  function lineDay(d, lines) {
+    const panels = lines.map((l, i) => {
+      const r = d.routes.find(x => x.id === l.id);
+      return `<div class="line-panel" data-line-panel="${l.id}"${i === 0 ? '' : ' hidden'}>
+  <h1 class="page-title">${r.theme}</h1>
+  <p class="page-lead">${r.lead}</p>
+  <div class="chips">${r.chips.map(c => `<span class="chip">${c}</span>`).join('')}</div>
+  <div class="sec-head"><h2>时间轴</h2></div>
+  <p class="route-sum">${r.summary}</p>
+  ${r.warn ? `<p class="note route-warn">${r.warn}</p>` : ''}
+  ${timeline(r, d.iso)}
+  <p class="route-foot">${r.foot}</p>
+  <p class="note" style="margin-top:18px">${r.note}</p>
+</div>`;
+    }).join('\n');
+    return `${lineSeg(lines)}
+${panels}`;
+  }
+
   function routes(d) {
     const tabs = d.routes.map((r, i) => `<button type="button" role="tab" id="rt-${r.id}" aria-controls="rp-${r.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${r.label}<em>${r.tag}</em></button>`).join('');
     const panels = d.routes.map((r, i) => `<div class="route" id="rp-${r.id}" role="tabpanel" aria-labelledby="rt-${r.id}"${i === 0 ? '' : ' hidden'}>
@@ -256,7 +285,7 @@ export function createRenderer({ TRIP, MAP, SPOTS, DAYS, CHECKLIST }) {
 </div>`;
   }
 
-  return { mlink, linkify, mlinkSegs, foot, masthead, dayCard, timeline, spotRow, spotCover, shotThumb, routes, checklist };
+  return { mlink, linkify, mlinkSegs, foot, masthead, dayCard, timeline, spotRow, spotCover, shotThumb, routes, lineSeg, dayView, lineDay, checklist };
 }
 
 /* ---------------- 预算面板：配置驱动，默认值在构建时算好 ---------------- */

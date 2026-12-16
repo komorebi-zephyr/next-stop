@@ -88,6 +88,37 @@ var GUIDE = document.documentElement.getAttribute('data-guide');
   if (hit) pick(hit);
 })();
 
+/* 整条线路切换：整篇多天一起换，hash > 本机记住 > 第一条；按钮用 aria-pressed，不走上面的 tab 脚本 */
+(function () {
+  var seg = document.querySelector('[data-line-seg]');
+  if (!seg) return;
+  var btns = Array.prototype.slice.call(seg.querySelectorAll('button[data-line]'));
+  if (!btns.length) return;
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[data-line-panel]'));
+  var ids = btns.map(function (b) { return b.getAttribute('data-line'); });
+  var KEY = GUIDE + '.trip.line.v1';
+  function show(id, store) {
+    if (ids.indexOf(id) < 0) id = ids[0];
+    btns.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-line') === id ? 'true' : 'false');
+    });
+    panels.forEach(function (p) {
+      p.hidden = p.getAttribute('data-line-panel') !== id;
+    });
+    if (store) {
+      try { localStorage.setItem(KEY, id); } catch (e) {}
+      if (history.replaceState) history.replaceState(null, '', '#' + id);
+    }
+  }
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () { show(b.getAttribute('data-line'), true); });
+  });
+  var hash = (location.hash || '').replace('#', '');
+  var saved = '';
+  try { saved = localStorage.getItem(KEY) || ''; } catch (e) { saved = ''; }
+  show(ids.indexOf(hash) > -1 ? hash : ids.indexOf(saved) > -1 ? saved : ids[0], false);
+})();
+
 /* 地图选择弹层 */
 (function () {
   var sheet = null, mask = null, lastFocus = null;

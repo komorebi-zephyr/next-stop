@@ -1,5 +1,5 @@
 /* 肇庆 · 元旦 2 天 · 全量预缓存。缓存名由构建按内容哈希生成，改内容自动失效 */
-const CACHE = 'zhaoqing-e399e769';
+const CACHE = 'zhaoqing-1e46e066';
 const CORE = [
   "./",
   "./index.html",
