@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN" data-guide="huizhou" data-hub-hash="a908cd6dbdaa9ca880554fae799c4e94bf09989da3e56550c11b2230ceeee51e" data-hub-num="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>预算 · 500 一个人够不够｜惠州 · 元旦 2 天</title>
+<meta name="description" content="2 人惠州元旦预算：自驾按车、高铁按人切换，住宿可拖，门票、索道、租车实时合计，人均 500 上限。">
+<meta name="theme-color" content="#0d1f1a">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1f1a'/%3E%3Cpath d='M8 46l14-20 8 11 6-8 20 17z' fill='%23f0e8d6'/%3E%3Ccircle cx='45' cy='19' r='5' fill='%23a95a24'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="预算 · 500 一个人够不够｜惠州 · 元旦 2 天">
+<meta property="og:description" content="2 人惠州元旦预算：自驾按车、高铁按人切换，住宿可拖，门票、索道、租车实时合计，人均 500 上限。">
+<meta property="og:locale" content="zh_CN">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="back" href="index.html" aria-label="返回行程总览">←</a>
+  <span class="topbar-title">预算</span>
+</header>
+<main id="main"><div class="wrap">
+  <div class="page-head">
+    <span class="eyebrow">预算 / BUDGET</span>
+    <h1 class="page-title">500 一个人够不够</h1>
+    <p class="page-lead">按 2 人、惠城住 1 晚算。自驾按车摊、高铁按人，人数、住宿和三个开关都能改，合计实时变。</p>
+  </div>
+
+  <div class="calc" id="budget">
+  <script type="application/json" id="budgetCfg">{"title":"500 一个人够不够","desc":"2 人惠州元旦预算：自驾按车、高铁按人切换，住宿可拖，门票、索道、租车实时合计，人均 500 上限。","lead":"按 2 人、惠城住 1 晚算。自驾按车摊、高铁按人，人数、住宿和三个开关都能改，合计实时变。","pax":{"label":"人数","sub":"1.3 米以下免票","min":1,"max":6,"def":2},"nights":1,"days":2,"roomPax":2,"cap":500,"totalCap":"两天 1 晚 · 合计","items":[{"id":"ticket","kind":"fixed","unit":"pax","amount":43},{"id":"mode","kind":"option","label":"怎么去","items":[{"label":"自驾 · 约 300/车","value":300,"unit":"car","def":true},{"label":"高铁 + 城际公交 · 约 180/人","value":180,"unit":"pax"}]},{"id":"cable","kind":"option","label":"罗浮山索道","unit":"pax","items":[{"label":"徒步上下山 · 0","value":0,"def":true},{"label":"索道往返 · 约 130","value":130}]},{"id":"bike","kind":"option","label":"红花湖绿道","unit":"pax","items":[{"label":"徒步主坝段 · 0","value":0,"def":true},{"label":"租车 1.5 小时 · 约 40","value":40}]},{"id":"hotel","kind":"slider","label":"住宿","sub":"每晚 1 间","aria":"住宿每晚价格","unit":"room-night","min":50,"max":500,"step":10,"def":180},{"id":"meal","kind":"fixed","unit":"pax-day","amount":80}],"lines":[{"label":"门票","sum":["ticket"]},{"label":"交通","sum":["mode"]},{"label":"索道","sum":["cable"]},{"label":"租车","sum":["bike"]},{"label":"住宿","sum":["hotel"]},{"label":"餐饮","sum":["meal"]}],"hint":"门票 43/人（原价 54，元旦 8 折）。自驾 = 深圳→罗浮山约 115 + 罗浮山→惠城约 65 + 惠城→深圳约 95 的油费过路费，加停车约 20，合计约 300/车，3 个人摊最省。高铁 = 往返车票约 100 + 罗浮山往返约 62 + 市内公交约 12，合计约 180/人，另可能花罗浮山寄存行李 15–20 元/件。住宿按间（1 晚），餐饮 80/人/天 × 2 天。都是估算，以实际购票为准；结果只存在你的手机里。"}</script>
+  <div class="calc-row">
+    <span class="lb">人数<small>1.3 米以下免票</small></span>
+    <div class="stepper">
+      <button type="button" data-step="-1" aria-label="减少一人">−</button>
+      <output data-out="pax">2</output>
+      <button type="button" data-step="1" aria-label="增加一人">+</button>
+    </div>
+  </div>
+  <div class="calc-opts" data-group="mode" role="group" aria-label="怎么去">
+    <button type="button" class="opt" data-val="300" aria-pressed="true">自驾 · 约 300/车</button>
+    <button type="button" class="opt" data-val="180" aria-pressed="false">高铁 + 城际公交 · 约 180/人</button>
+  </div>
+  <div class="calc-opts" data-group="cable" role="group" aria-label="罗浮山索道">
+    <button type="button" class="opt" data-val="0" aria-pressed="true">徒步上下山 · 0</button>
+    <button type="button" class="opt" data-val="130" aria-pressed="false">索道往返 · 约 130</button>
+  </div>
+  <div class="calc-opts" data-group="bike" role="group" aria-label="红花湖绿道">
+    <button type="button" class="opt" data-val="0" aria-pressed="true">徒步主坝段 · 0</button>
+    <button type="button" class="opt" data-val="40" aria-pressed="false">租车 1.5 小时 · 约 40</button>
+  </div>
+  <div class="calc-slide">
+    <div class="cs-head"><span class="lb">住宿<small>每晚 1 间</small></span><output data-out="hotel">¥180</output></div>
+    <input type="range" data-range="hotel" min="50" max="500" step="10" value="180" aria-label="住宿每晚价格">
+  </div>
+  <div class="total" aria-live="polite">
+    <p class="cap">两天 1 晚 · 合计</p>
+    <p class="num"><span>¥</span><b data-out="total">886</b></p>
+    <p class="pp">人均 <b data-out="per">¥443</b></p>
+    <p class="left" data-left>人均 500 上限 · 还剩 ¥57</p>
+    <div class="lines">
+      <div><span>门票</span><b data-line="ticket">¥86</b></div>
+      <div><span>交通</span><b data-line="mode">¥300</b></div>
+      <div><span>索道</span><b data-line="cable">¥0</b></div>
+      <div><span>租车</span><b data-line="bike">¥0</b></div>
+      <div><span>住宿</span><b data-line="hotel">¥180</b></div>
+      <div><span>餐饮</span><b data-line="meal">¥320</b></div>
+    </div>
+  </div>
+  <p class="hint">门票 43/人（原价 54，元旦 8 折）。自驾 = 深圳→罗浮山约 115 + 罗浮山→惠城约 65 + 惠城→深圳约 95 的油费过路费，加停车约 20，合计约 300/车，3 个人摊最省。高铁 = 往返车票约 100 + 罗浮山往返约 62 + 市内公交约 12，合计约 180/人，另可能花罗浮山寄存行李 15–20 元/件。住宿按间（1 晚），餐饮 80/人/天 × 2 天。都是估算，以实际购票为准；结果只存在你的手机里。</p>
+</div>
+
+</div></main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M5.2 18.8l1.4-1.4M17.4 6.6l1.4-1.4"/></symbol>
+<symbol id="i-peak" viewBox="0 0 24 24"><path d="M2 20l6.5-11 4 6.5 2.5-4L22 20z"/><path d="M8.5 9l1.6 2.6"/></symbol>
+<symbol id="i-water" viewBox="0 0 24 24"><path d="M7 3.5v9M12 2.5v11M17 4.5v8"/><path d="M3.5 18c2-1.6 4-1.6 6 0s4 1.6 6 0 3.5-1.5 5-.5"/></symbol>
+<symbol id="i-gorge" viewBox="0 0 24 24"><path d="M2 20l5-9 3 5 2-3 4 7"/><path d="M14 20l3-7 5 7"/><path d="M2 20h20"/></symbol>
+<symbol id="i-lake" viewBox="0 0 24 24"><path d="M3 9c2-1.3 4-1.3 6 0s4 1.3 6 0 3.3-1 6 0"/><path d="M3 15c2-1.3 4-1.3 6 0s4 1.3 6 0 3.3-1 6 0"/></symbol>
+<symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5h4v5"/></symbol>
+<symbol id="i-temple" viewBox="0 0 24 24"><path d="M12 2l8 5H4z"/><path d="M5 21v-7h14v7"/><path d="M9 21v-4h6v4"/><path d="M3 21h18"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4C10 4 4 8 4 15a5 5 0 0 0 5 5c7 0 11-6 11-16z"/><path d="M4 20L15 9"/></symbol>
+</svg>
+<noscript><style>.seg{display:none}.route[hidden]{display:block}</style></noscript>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

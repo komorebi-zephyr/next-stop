@@ -342,3 +342,25 @@ ul,ol{padding:0;list-style:none}
 .map-cancel{width:100%;margin-top:12px;padding:14px;border-radius:12px;background:#f1ede1;font-size:14px;font-weight:600}
 .map-hint{font-size:10.5px;line-height:1.6;color:var(--faint);margin-top:10px;text-align:center}
 @media (prefers-reduced-motion:reduce){.map-sheet{transition:none}.map-mask{transition:none}}
+
+/* ---------- 密码门 ---------- */
+.pw-mask{position:fixed;top:0;right:0;bottom:0;left:0;z-index:92;background:rgba(8,20,16,.46);opacity:0;transition:opacity .2s}
+.pw-mask.on{opacity:1}
+.pw-sheet{position:fixed;top:50%;left:0;right:0;z-index:93;width:calc(100% - 40px);max-width:400px;margin:0 auto;background:var(--card);border-radius:16px;padding:20px 20px 18px;box-shadow:0 20px 50px -18px rgba(8,20,16,.6);transform:translateY(-50%) scale(.96);opacity:0;transition:transform .2s ease,opacity .2s ease}
+.pw-sheet.on{transform:translateY(-50%) scale(1);opacity:1}
+.pw-sheet h3{font:600 16px/1.4 var(--serif)}
+.pw-sub{font-size:11px;color:var(--faint);margin:3px 0 12px}
+.pw-form{margin:0}
+.pw-input{display:block;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font:600 18px/1.2 var(--sans);letter-spacing:.2em;-webkit-appearance:none}
+.pw-input:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px var(--jade-bg)}
+.pw-err{min-height:20px;font-size:12px;line-height:20px;color:var(--sun);margin-top:6px}
+.pw-row{display:flex;gap:10px;margin-top:4px}
+.pw-row button{flex:1;padding:14px;border-radius:12px;font-size:14px;font-weight:600}
+.pw-cancel{background:#f1ede1}
+.pw-ok{background:var(--ink);color:var(--paper)}
+.gate-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 18px 18px;box-shadow:var(--shadow);max-width:380px;margin:20px auto 0}
+.gate-card h2{font:600 19px/1.35 var(--serif)}
+.gate-card .pw-sub{margin:5px 0 14px}
+.gate-card .pw-row{margin-top:0}
+.gate-note{font-size:13px;line-height:1.7;color:var(--muted);text-align:center;margin-top:24px}
+@media (prefers-reduced-motion:reduce){.pw-sheet{transition:none}.pw-mask{transition:none}}

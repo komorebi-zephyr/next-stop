@@ -86,10 +86,10 @@ export function crumbs(items) {
 }
 
 /* 单篇攻略的页面外壳。footer 直接给 HTML 片段（一般传 R.foot()） */
-export function page({ guide, title, desc, body, footer = '', back, barTitle, backLabel }) {
+export function page({ guide, hubHash = '', hubNumeric = false, title, desc, body, footer = '', back, barTitle, backLabel }) {
   const bar = back ? topbar({ back, title: barTitle, backLabel }) : '';
   return `<!doctype html>
-<html lang="zh-CN" data-guide="${guide}">
+<html lang="zh-CN" data-guide="${guide}"${hubHash ? ` data-hub-hash="${hubHash}"` : ''}${hubNumeric ? ' data-hub-num="1"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -369,11 +369,40 @@ ${script}
 </html>`;
 }
 
-export function hubPage(guides, css) {
-  const places = guides.map(g => g.TRIP.place || g.TRIP.name).join('、');
+/* 纯 JS 同步 SHA-256：不依赖 crypto.subtle，老 WebKit 和 file:// 也能用；与 app.js 里的副本一致 */
+const SHA256_SRC = `function rotr(x,n){return (x>>>n)|(x<<(32-n));}
+function sha256(str){
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var s=unescape(encodeURIComponent(str)),bytes=[],i;
+  for(i=0;i<s.length;i++)bytes.push(s.charCodeAt(i));
+  var n=bytes.length*8;
+  bytes.push(0x80);
+  while(bytes.length%64!==56)bytes.push(0);
+  var hi=Math.floor(n/0x100000000),lo=n>>>0;
+  bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+  var w=new Array(64);
+  for(var off=0;off<bytes.length;off+=64){
+    for(i=0;i<16;i++)w[i]=(bytes[off+i*4]<<24)|(bytes[off+i*4+1]<<16)|(bytes[off+i*4+2]<<8)|bytes[off+i*4+3];
+    for(i=16;i<64;i++)w[i]=(w[i-16]+(rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3))+w[i-7]+(rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10)))|0;
+    var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(i=0;i<64;i++){
+      var t1=(h+(rotr(e,6)^rotr(e,11)^rotr(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0;
+      var t2=((rotr(a,2)^rotr(a,13)^rotr(a,22))+((a&b)^(a&c)^(b&c)))|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  var out='';
+  for(i=0;i<8;i++){var v=H[i]>>>0;out+=('00000000'+v.toString(16)).slice(-8);}
+  return out;
+}`;
+
+export function hubPage(guides, css, hub = {}) {
+  const cards = guides.map(g => hubCard(g, g.dir + '/')).join('\n  ');
   return shell({
     title: 'Next Stop · 攻略目录',
-    desc: `${guides.length} 篇攻略：${places}。一页一页查，离线也能看。`,
+    desc: 'Next Stop 攻略目录。',
     css,
     icon: 'apple-touch-icon.png',
     body: `<header class="masthead">
@@ -386,46 +415,69 @@ export function hubPage(guides, css) {
   </div>
 </header>
 <main id="main">
-<div class="wrap home">
-  ${guides.map(g => hubCard(g, g.slug + '/')).join('\n  ')}
-</div>
+<div class="wrap home" id="hub"></div>
+<noscript><p class="gate-note">需要开启 JavaScript 才能输入密码查看攻略。</p></noscript>
 </main>
 <footer class="foot"><div class="wrap">
   <h3>Next Stop</h3>
   <p>每篇攻略一个目录，离线可查。票价与开放状态以官方当天公告为准。</p>
   <div class="legal">旅行者整理的攻略合集，非官方站点。</div>
-</div></footer>`
+</div></footer>`,
+    script: `<script>
+(function () {
+  var HASH = ${JSON.stringify(hub.hash || '')};
+  var NUM = ${hub.numeric ? 'true' : 'false'};
+  var CARDS = ${JSON.stringify(cards).replace(/</g, '\\u003c')};
+  var KEY = 'nextstop.hub.unlock.v1';
+  var hub = document.getElementById('hub');
+  if (!hub) return;
+${SHA256_SRC}
+  function showCards() { hub.innerHTML = CARDS; }
+  function showGate() {
+    hub.innerHTML = '<div class="gate-card">' +
+      '<h2>输入密码</h2>' +
+      '<p class="pw-sub">查看全部攻略需要密码</p>' +
+      '<form class="pw-form">' +
+      '<input class="pw-input" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="密码" placeholder="密码">' +
+      '<p class="pw-err" role="alert"></p>' +
+      '<div class="pw-row"><button type="submit" class="pw-ok">确定</button></div>' +
+      '</form></div>';
+    var form = hub.querySelector('form');
+    var input = hub.querySelector('.pw-input');
+    var err = hub.querySelector('.pw-err');
+    if (NUM) { input.setAttribute('inputmode', 'numeric'); input.setAttribute('pattern', '[0-9]*'); }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (sha256(input.value) === HASH) {
+        try { localStorage.setItem(KEY, HASH); } catch (e) {}
+        showCards();
+      } else {
+        err.textContent = '密码不对，再试一次';
+        if (input.select) input.select();
+      }
+    });
+    input.focus();
+  }
+  try {
+    if (localStorage.getItem(KEY) === HASH) { showCards(); return; }
+  } catch (e) {}
+  showGate();
+})();
+</script>`
   });
 }
 
-/* GitHub Pages 只认站点根的 404.html，深层路径也会返回它，所以链接要按 pathname 里的 slug 回到站点根 */
-export function notFoundPage(guides, css) {
-  const slugs = guides.map(g => g.slug);
+export function notFoundPage(css) {
   return shell({
-    title: '页面不存在｜Next Stop 攻略目录',
-    desc: '链接可能改过或已删除，回 Next Stop 攻略目录。',
+    title: '页面不存在｜Next Stop',
+    desc: '这页不在了。',
     css,
     body: `<main id="main"><div class="wrap">
   <div class="page-head">
     <span class="eyebrow">404</span>
     <h1 class="page-title">这页不在了</h1>
-    <p class="page-lead">链接可能改过或已删除。从下面选一篇攻略重新进。</p>
+    <p class="page-lead">链接可能改过或已删除。</p>
   </div>
-  <div class="hub-list">
-  ${guides.map(g => hubCard(g, g.slug + '/', ` data-guide="${g.slug}"`)).join('\n  ')}
-  </div>
-</div></main>`,
-    script: `<script>
-(function () {
-  var slugs = ${JSON.stringify(slugs)};
-  var segs = location.pathname.split('/');
-  var i = -1;
-  for (var k = segs.length - 1; k >= 0; k--) { if (slugs.indexOf(segs[k]) > -1) { i = k; break; } }
-  if (i < 0) return;
-  var base = segs.slice(0, i).join('/') + '/';
-  var cards = document.querySelectorAll('.hub-card[data-guide]');
-  for (var j = 0; j < cards.length; j++) cards[j].href = base + cards[j].getAttribute('data-guide') + '/';
-})();
-</script>`
+</div></main>`
   });
 }

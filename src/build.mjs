@@ -11,6 +11,45 @@ const SHARED_FILES = ['app.css', 'app.js', 'apple-touch-icon.png'];
 const STALE = /^(index|day-\d+|spots|spot-[a-z0-9-]+|backup|budget|checklist)\.html$/;
 const CN = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 
+/* 目录页「全部攻略」密码：构建时只输出 SHA-256 哈希，明文不进产物 */
+const HUB_PASSWORD = '959799';
+const HUB_HASH = crypto.createHash('sha256').update(HUB_PASSWORD, 'utf8').digest('hex');
+const HUB_NUM = /^\d+$/.test(HUB_PASSWORD);
+
+/* 攻略发布目录名随机生成，映射写回 src/publish-dirs.json 保持稳定；slug 仍是源码目录名，localStorage 键和缓存名都用它 */
+const PUBLISH_FILE = path.join(ROOT, 'src', 'publish-dirs.json');
+const DIR_CHARS = 'abcdefghijkmnpqrstuvwxyz23456789';
+
+function loadPublishDirs(slugs) {
+  let map = {};
+  try { map = JSON.parse(fs.readFileSync(PUBLISH_FILE, 'utf8')) || {}; } catch (e) { map = {}; }
+  const used = {};
+  for (const k of Object.keys(map)) {
+    const v = map[k];
+    if (typeof v !== 'string' || !/^[a-z0-9]{6,}$/.test(v) || used[v] || slugs.indexOf(v) > -1) delete map[k];
+    else used[v] = 1;
+  }
+  let changed = false;
+  for (const slug of slugs) {
+    if (map[slug]) continue;
+    let dir;
+    do {
+      const buf = crypto.randomBytes(8);
+      dir = '';
+      for (let i = 0; i < 8; i++) dir += DIR_CHARS[buf[i] % DIR_CHARS.length];
+    } while (used[dir] || dir === slug || slugs.indexOf(dir) > -1 || fs.existsSync(path.join(ROOT, dir)));
+    map[slug] = dir;
+    used[dir] = 1;
+    changed = true;
+  }
+  if (changed) {
+    const sorted = {};
+    Object.keys(map).sort().forEach(k => { sorted[k] = map[k]; });
+    fs.writeFileSync(PUBLISH_FILE, JSON.stringify(sorted, null, 2) + '\n');
+  }
+  return map;
+}
+
 async function loadGuide(slug) {
   const dir = path.join(GUIDES, slug);
   const data = await import(pathToFileURL(path.join(dir, 'data.mjs')).href);
@@ -93,7 +132,7 @@ self.addEventListener('activate', (e) => {
 
 function buildGuide(g) {
   const { TRIP, DAYS, SPOTS, CHECKLIST, BUDGET } = g;
-  const out = path.join(ROOT, g.slug);
+  const out = path.join(ROOT, g.dir);
   fs.mkdirSync(path.join(out, 'assets'), { recursive: true });
   for (const f of fs.readdirSync(out)) {
     if (STALE.test(f) || f === 'sw.js') fs.rmSync(path.join(out, f));
@@ -114,9 +153,10 @@ function buildGuide(g) {
     fs.writeFileSync(path.join(out, file), html);
     written.push(file);
   };
+  const pg = (o) => page({ ...o, hubHash: HUB_HASH, hubNumeric: HUB_NUM });
 
   /* ---------------- 首页 ---------------- */
-  write('index.html', page({
+  write('index.html', pg({
     guide: g.slug,
     title: `${TRIP.name}｜行程总览`,
     desc: TRIP.summary,
@@ -145,7 +185,7 @@ function buildGuide(g) {
 
 </div>`;
 
-    write(`day-${d.n}.html`, page({
+    write(`day-${d.n}.html`, pg({
       guide: g.slug,
       title: `第 ${d.n} 天 · ${d.date} ${short}｜${TRIP.name}`,
       desc: d.lead.replace(/<[^>]+>/g, ''),
@@ -170,7 +210,7 @@ function buildGuide(g) {
   ${TRIP.spotsNote ? `<p class="note" style="margin-top:18px">${TRIP.spotsNote}</p>` : ''}
 </div>`;
 
-    write('spots.html', page({
+    write('spots.html', pg({
       guide: g.slug,
       title: `景点索引 · ${TRIP.name}`,
       desc: `这趟会去的 ${SPOTS.length} 个景点：${names}。`,
@@ -223,7 +263,7 @@ function buildGuide(g) {
 
 </div>`;
 
-    write(`spot-${s.slug}.html`, page({
+    write(`spot-${s.slug}.html`, pg({
       guide: g.slug,
       title: `${s.name} · 第 ${s.day} 天｜${TRIP.name}`,
       desc: s.lead,
@@ -237,7 +277,7 @@ function buildGuide(g) {
   /* ---------------- 应急 ---------------- */
   if (has.backup) {
     const b = g.backupPage(R);
-    write('backup.html', page({ guide: g.slug, title: b.title, desc: b.desc, body: b.body, ...back, barTitle: b.barTitle }));
+    write('backup.html', pg({ guide: g.slug, title: b.title, desc: b.desc, body: b.body, ...back, barTitle: b.barTitle }));
   }
 
   /* ---------------- 预算 ---------------- */
@@ -253,7 +293,7 @@ function buildGuide(g) {
 
 </div>`;
 
-    write('budget.html', page({
+    write('budget.html', pg({
       guide: g.slug,
       title: `预算 · ${BUDGET.title}｜${TRIP.name}`,
       desc: BUDGET.desc,
@@ -277,7 +317,7 @@ function buildGuide(g) {
   ${R.checklist()}
 </div>`;
 
-    write('checklist.html', page({
+    write('checklist.html', pg({
       guide: g.slug,
       title: `清单 · 出发前要办的事｜${TRIP.name}`,
       desc: lead,
@@ -323,23 +363,37 @@ for (const slug of slugs) {
 }
 guides.sort((a, b) => (b.TRIP.start || '').localeCompare(a.TRIP.start || ''));
 
+const publishDirs = loadPublishDirs(guides.map(g => g.slug));
+for (const g of guides) g.dir = publishDirs[g.slug];
+
+/* 旧版直接用 slug 当发布目录；首次改用随机目录时整目录改名，照片等原有资源一起保留 */
+for (const g of guides) {
+  const oldDir = path.join(ROOT, g.slug);
+  const out = path.join(ROOT, g.dir);
+  if (g.dir === g.slug || !fs.existsSync(oldDir) || fs.existsSync(out)) continue;
+  if (fs.existsSync(path.join(oldDir, 'sw.js')) && fs.existsSync(path.join(oldDir, 'index.html'))) {
+    fs.renameSync(oldDir, out);
+    console.log(`迁移旧目录 ${g.slug}/ → ${g.dir}/`);
+  }
+}
+
 const built = [];
 for (const g of guides) {
   const n = buildGuide(g);
-  built.push(g.slug);
-  console.log(`${g.slug}: ${n} 个文件`);
+  built.push(g.dir);
+  console.log(`${g.slug} → ${g.dir}/: ${n} 个文件`);
 }
 
 const css = fs.readFileSync(path.join(SHARED, 'app.css'), 'utf8');
-fs.writeFileSync(path.join(ROOT, 'index.html'), hubPage(guides, css));
-fs.writeFileSync(path.join(ROOT, '404.html'), notFoundPage(guides, css));
+fs.writeFileSync(path.join(ROOT, 'index.html'), hubPage(guides, css, { hash: HUB_HASH, numeric: HUB_NUM }));
+fs.writeFileSync(path.join(ROOT, '404.html'), notFoundPage(css));
 fs.writeFileSync(path.join(ROOT, 'sw.js'), CLEANUP_SW);
 fs.copyFileSync(path.join(SHARED, 'apple-touch-icon.png'), path.join(ROOT, 'apple-touch-icon.png'));
 
 for (const d of fs.readdirSync(ROOT, { withFileTypes: true })) {
   if (!d.isDirectory() || built.includes(d.name)) continue;
   if (fs.existsSync(path.join(ROOT, d.name, 'sw.js')) && fs.existsSync(path.join(ROOT, d.name, 'index.html'))) {
-    console.warn(`提示：${d.name}/ 没有对应的 src/guides/${d.name}，确认后手动删除这个目录`);
+    console.warn(`提示：${d.name}/ 不是任何攻略的发布目录（可能改过目录名或攻略已删除），确认后手动删除`);
   }
 }
 

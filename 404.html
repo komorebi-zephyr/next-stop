@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>页面不存在｜Next Stop 攻略目录</title>
-<meta name="description" content="链接可能改过或已删除，回 Next Stop 攻略目录。">
+<title>页面不存在｜Next Stop</title>
+<meta name="description" content="这页不在了。">
 <meta name="theme-color" content="#0d1f1a">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1f1a'/%3E%3Cpath d='M8 46l14-20 8 11 6-8 20 17z' fill='%23f0e8d6'/%3E%3Ccircle cx='45' cy='19' r='5' fill='%23a95a24'/%3E%3C/svg%3E">
@@ -352,6 +352,28 @@ ul,ol{padding:0;list-style:none}
 .map-cancel{width:100%;margin-top:12px;padding:14px;border-radius:12px;background:#f1ede1;font-size:14px;font-weight:600}
 .map-hint{font-size:10.5px;line-height:1.6;color:var(--faint);margin-top:10px;text-align:center}
 @media (prefers-reduced-motion:reduce){.map-sheet{transition:none}.map-mask{transition:none}}
+
+/* ---------- 密码门 ---------- */
+.pw-mask{position:fixed;top:0;right:0;bottom:0;left:0;z-index:92;background:rgba(8,20,16,.46);opacity:0;transition:opacity .2s}
+.pw-mask.on{opacity:1}
+.pw-sheet{position:fixed;top:50%;left:0;right:0;z-index:93;width:calc(100% - 40px);max-width:400px;margin:0 auto;background:var(--card);border-radius:16px;padding:20px 20px 18px;box-shadow:0 20px 50px -18px rgba(8,20,16,.6);transform:translateY(-50%) scale(.96);opacity:0;transition:transform .2s ease,opacity .2s ease}
+.pw-sheet.on{transform:translateY(-50%) scale(1);opacity:1}
+.pw-sheet h3{font:600 16px/1.4 var(--serif)}
+.pw-sub{font-size:11px;color:var(--faint);margin:3px 0 12px}
+.pw-form{margin:0}
+.pw-input{display:block;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font:600 18px/1.2 var(--sans);letter-spacing:.2em;-webkit-appearance:none}
+.pw-input:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px var(--jade-bg)}
+.pw-err{min-height:20px;font-size:12px;line-height:20px;color:var(--sun);margin-top:6px}
+.pw-row{display:flex;gap:10px;margin-top:4px}
+.pw-row button{flex:1;padding:14px;border-radius:12px;font-size:14px;font-weight:600}
+.pw-cancel{background:#f1ede1}
+.pw-ok{background:var(--ink);color:var(--paper)}
+.gate-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 18px 18px;box-shadow:var(--shadow);max-width:380px;margin:20px auto 0}
+.gate-card h2{font:600 19px/1.35 var(--serif)}
+.gate-card .pw-sub{margin:5px 0 14px}
+.gate-card .pw-row{margin-top:0}
+.gate-note{font-size:13px;line-height:1.7;color:var(--muted);text-align:center;margin-top:24px}
+@media (prefers-reduced-motion:reduce){.pw-sheet{transition:none}.pw-mask{transition:none}}
 </style>
 </head>
 <body>
@@ -360,107 +382,9 @@ ul,ol{padding:0;list-style:none}
   <div class="page-head">
     <span class="eyebrow">404</span>
     <h1 class="page-title">这页不在了</h1>
-    <p class="page-lead">链接可能改过或已删除。从下面选一篇攻略重新进。</p>
-  </div>
-  <div class="hub-list">
-  <a class="hub-card" href="heyuan/" data-guide="heyuan">
-  <span class="hub-art" aria-hidden="true"><svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMax slice">
-    <defs>
-      <linearGradient id="hub-heyuanSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1a1e"/><stop offset=".48" stop-color="#1c4650"/><stop offset="1" stop-color="#6fa0a8"/></linearGradient>
-      <radialGradient id="hub-heyuanGlow"><stop offset="0" stop-color="#cfe8e4" stop-opacity=".85"/><stop offset=".5" stop-color="#cfe8e4" stop-opacity=".25"/><stop offset="1" stop-color="#cfe8e4" stop-opacity="0"/></radialGradient>
-      <linearGradient id="hub-heyuanR1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5a56"/><stop offset="1" stop-color="#1e3d3a"/></linearGradient>
-      <linearGradient id="hub-heyuanR2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3d3a"/><stop offset="1" stop-color="#0f2422"/></linearGradient>
-    </defs>
-    <rect width="640" height="320" fill="url(#hub-heyuanSky)"/>
-    <circle cx="520" cy="128" r="120" fill="url(#hub-heyuanGlow)"/>
-    <circle cx="520" cy="128" r="18" fill="#cfe8e4" opacity=".9"/>
-    <path d="M0 198 L54 170 L104 188 L158 154 L214 180 L272 150 L334 176 L394 146 L454 174 L516 152 L572 178 L640 158 L640 320 L0 320Z" fill="url(#hub-heyuanR1)" opacity=".92"/>
-    <path d="M0 236 C58 220 110 236 168 224 C228 212 278 232 338 220 C396 210 446 228 506 216 C564 206 606 222 640 214 L640 320 L0 320Z" fill="url(#hub-heyuanR2)"/>
-    <path d="M0 282 C72 268 136 282 208 274 C284 264 348 280 424 270 C494 262 566 276 640 266 L640 320 L0 320Z" fill="#0f2422"/>
-  </svg></span>
-  <span class="hub-body"><span class="hub-meta">2027.1.1 — 1.2 · 2 天 · 3 个景点</span><b>河源 · 元旦 2 天</b><p>2027.1.1–1.2 深圳往返河源：万绿湖镜花缘、龟峰塔、恐龙博物馆，自驾和高铁两套走法，自驾人均能压进 500。</p><span class="arw">›</span></span>
-</a>
-  <a class="hub-card" href="huizhou/" data-guide="huizhou">
-  <span class="hub-art" aria-hidden="true"><svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMax slice">
-    <defs>
-      <linearGradient id="hub-huizhouSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1a1e"/><stop offset=".48" stop-color="#1c4650"/><stop offset="1" stop-color="#6fa0a8"/></linearGradient>
-      <radialGradient id="hub-huizhouGlow"><stop offset="0" stop-color="#cfe8e4" stop-opacity=".85"/><stop offset=".5" stop-color="#cfe8e4" stop-opacity=".25"/><stop offset="1" stop-color="#cfe8e4" stop-opacity="0"/></radialGradient>
-      <linearGradient id="hub-huizhouR1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5a56"/><stop offset="1" stop-color="#1e3d3a"/></linearGradient>
-      <linearGradient id="hub-huizhouR2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3d3a"/><stop offset="1" stop-color="#0f2422"/></linearGradient>
-    </defs>
-    <rect width="640" height="320" fill="url(#hub-huizhouSky)"/>
-    <circle cx="520" cy="128" r="120" fill="url(#hub-huizhouGlow)"/>
-    <circle cx="520" cy="128" r="18" fill="#cfe8e4" opacity=".9"/>
-    <path d="M0 198 L54 170 L104 188 L158 154 L214 180 L272 150 L334 176 L394 146 L454 174 L516 152 L572 178 L640 158 L640 320 L0 320Z" fill="url(#hub-huizhouR1)" opacity=".92"/>
-    <path d="M0 236 C58 220 110 236 168 224 C228 212 278 232 338 220 C396 210 446 228 506 216 C564 206 606 222 640 214 L640 320 L0 320Z" fill="url(#hub-huizhouR2)"/>
-    <path d="M0 282 C72 268 136 282 208 274 C284 264 348 280 424 270 C494 262 566 276 640 266 L640 320 L0 320Z" fill="#0f2422"/>
-  </svg></span>
-  <span class="hub-body"><span class="hub-meta">2027.1.1 — 1.2 · 2 天 · 3 个景点</span><b>惠州 · 元旦 2 天</b><p>2027.1.1–1.2 深圳往返惠州：罗浮山、惠州西湖、红花湖，自驾和高铁两套走法，人均卡在 500 以内。</p><span class="arw">›</span></span>
-</a>
-  <a class="hub-card" href="qingyuan/" data-guide="qingyuan">
-  <span class="hub-art" aria-hidden="true"><svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMax slice">
-    <defs>
-      <linearGradient id="hub-qingyuanSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1712"/><stop offset=".48" stop-color="#1e4234"/><stop offset="1" stop-color="#6f9678"/></linearGradient>
-      <radialGradient id="hub-qingyuanGlow"><stop offset="0" stop-color="#d8ecd0" stop-opacity=".85"/><stop offset=".5" stop-color="#d8ecd0" stop-opacity=".25"/><stop offset="1" stop-color="#d8ecd0" stop-opacity="0"/></radialGradient>
-      <linearGradient id="hub-qingyuanR1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6650"/><stop offset="1" stop-color="#2a4838"/></linearGradient>
-      <linearGradient id="hub-qingyuanR2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4838"/><stop offset="1" stop-color="#14261d"/></linearGradient>
-    </defs>
-    <rect width="640" height="320" fill="url(#hub-qingyuanSky)"/>
-    <circle cx="520" cy="128" r="120" fill="url(#hub-qingyuanGlow)"/>
-    <circle cx="520" cy="128" r="18" fill="#d8ecd0" opacity=".9"/>
-    <path d="M0 198 L54 170 L104 188 L158 154 L214 180 L272 150 L334 176 L394 146 L454 174 L516 152 L572 178 L640 158 L640 320 L0 320Z" fill="url(#hub-qingyuanR1)" opacity=".92"/>
-    <path d="M0 236 C58 220 110 236 168 224 C228 212 278 232 338 220 C396 210 446 228 506 216 C564 206 606 222 640 214 L640 320 L0 320Z" fill="url(#hub-qingyuanR2)"/>
-    <path d="M0 282 C72 268 136 282 208 274 C284 264 348 280 424 270 C494 262 566 276 640 266 L640 320 L0 320Z" fill="#14261d"/>
-  </svg></span>
-  <span class="hub-body"><span class="hub-meta">2027.1.1 — 1.2 · 2 天 · 4 个景点</span><b>清远 · 元旦 2 天</b><p>2027.1.1–1.2 深圳电车自驾连州、连南、连山：地下河、万山朝王、千年瑶寨、金子山一条线走完，全程约 1000 公里，高速和县城补电 4 次。</p><span class="arw">›</span></span>
-</a>
-  <a class="hub-card" href="zhaoqing/" data-guide="zhaoqing">
-  <span class="hub-art" aria-hidden="true"><svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMax slice">
-    <defs>
-      <linearGradient id="hub-zhaoqingSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1712"/><stop offset=".48" stop-color="#1e4234"/><stop offset="1" stop-color="#6f9678"/></linearGradient>
-      <radialGradient id="hub-zhaoqingGlow"><stop offset="0" stop-color="#d8ecd0" stop-opacity=".85"/><stop offset=".5" stop-color="#d8ecd0" stop-opacity=".25"/><stop offset="1" stop-color="#d8ecd0" stop-opacity="0"/></radialGradient>
-      <linearGradient id="hub-zhaoqingR1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6650"/><stop offset="1" stop-color="#2a4838"/></linearGradient>
-      <linearGradient id="hub-zhaoqingR2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4838"/><stop offset="1" stop-color="#14261d"/></linearGradient>
-    </defs>
-    <rect width="640" height="320" fill="url(#hub-zhaoqingSky)"/>
-    <circle cx="520" cy="128" r="120" fill="url(#hub-zhaoqingGlow)"/>
-    <circle cx="520" cy="128" r="18" fill="#d8ecd0" opacity=".9"/>
-    <path d="M0 198 L54 170 L104 188 L158 154 L214 180 L272 150 L334 176 L394 146 L454 174 L516 152 L572 178 L640 158 L640 320 L0 320Z" fill="url(#hub-zhaoqingR1)" opacity=".92"/>
-    <path d="M0 236 C58 220 110 236 168 224 C228 212 278 232 338 220 C396 210 446 228 506 216 C564 206 606 222 640 214 L640 320 L0 320Z" fill="url(#hub-zhaoqingR2)"/>
-    <path d="M0 282 C72 268 136 282 208 274 C284 264 348 280 424 270 C494 262 566 276 640 266 L640 320 L0 320Z" fill="#14261d"/>
-  </svg></span>
-  <span class="hub-body"><span class="hub-meta">2027.1.1 — 1.2 · 2 天 · 3 个景点</span><b>肇庆 · 元旦 2 天</b><p>2027.1.1–1.2 深圳往返肇庆：鼎湖山、七星岩、宋城墙，自驾和高铁两套走法；两个收费景区，4 人拼车才勉强接近 500。</p><span class="arw">›</span></span>
-</a>
-  <a class="hub-card" href="lushan/" data-guide="lushan">
-  <span class="hub-art" aria-hidden="true"><svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMax slice">
-    <defs>
-      <linearGradient id="hub-lushanSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1712"/><stop offset=".48" stop-color="#1e4234"/><stop offset="1" stop-color="#6f9678"/></linearGradient>
-      <radialGradient id="hub-lushanGlow"><stop offset="0" stop-color="#d8ecd0" stop-opacity=".85"/><stop offset=".5" stop-color="#d8ecd0" stop-opacity=".25"/><stop offset="1" stop-color="#d8ecd0" stop-opacity="0"/></radialGradient>
-      <linearGradient id="hub-lushanR1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6650"/><stop offset="1" stop-color="#2a4838"/></linearGradient>
-      <linearGradient id="hub-lushanR2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4838"/><stop offset="1" stop-color="#14261d"/></linearGradient>
-    </defs>
-    <rect width="640" height="320" fill="url(#hub-lushanSky)"/>
-    <circle cx="520" cy="128" r="120" fill="url(#hub-lushanGlow)"/>
-    <circle cx="520" cy="128" r="18" fill="#d8ecd0" opacity=".9"/>
-    <path d="M0 198 L54 170 L104 188 L158 154 L214 180 L272 150 L334 176 L394 146 L454 174 L516 152 L572 178 L640 158 L640 320 L0 320Z" fill="url(#hub-lushanR1)" opacity=".92"/>
-    <path d="M0 236 C58 220 110 236 168 224 C228 212 278 232 338 220 C396 210 446 228 506 216 C564 206 606 222 640 214 L640 320 L0 320Z" fill="url(#hub-lushanR2)"/>
-    <path d="M0 282 C72 268 136 282 208 274 C284 264 348 280 424 270 C494 262 566 276 640 266 L640 320 L0 320Z" fill="#14261d"/>
-  </svg></span>
-  <span class="hub-body"><span class="hub-meta">2026.12.31 — 2027.1.2 · 2 天 · 8 个景点</span><b>庐山 · 元旦 2 天</b><p>2026.12.31–2027.1.2 深圳往返庐山：两天行程、索道与封山备选、交通和预算，一页一页查。</p><span class="arw">›</span></span>
-</a>
+    <p class="page-lead">链接可能改过或已删除。</p>
   </div>
 </div></main>
-<script>
-(function () {
-  var slugs = ["heyuan","huizhou","qingyuan","zhaoqing","lushan"];
-  var segs = location.pathname.split('/');
-  var i = -1;
-  for (var k = segs.length - 1; k >= 0; k--) { if (slugs.indexOf(segs[k]) > -1) { i = k; break; } }
-  if (i < 0) return;
-  var base = segs.slice(0, i).join('/') + '/';
-  var cards = document.querySelectorAll('.hub-card[data-guide]');
-  for (var j = 0; j < cards.length; j++) cards[j].href = base + cards[j].getAttribute('data-guide') + '/';
-})();
-</script>
+
 </body>
 </html>

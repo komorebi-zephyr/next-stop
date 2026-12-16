@@ -164,6 +164,115 @@ var GUIDE = document.documentElement.getAttribute('data-guide');
   });
 })();
 
+/* 「全部攻略」密码门：本机解锁过直接跳；没解锁弹密码框，目录页自己也校验同一哈希 */
+(function () {
+  var link = document.querySelector('.mast-home');
+  var HASH = document.documentElement.getAttribute('data-hub-hash');
+  if (!link || !HASH) return;
+  var KEY = 'nextstop.hub.unlock.v1';
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  function sha256(str) {
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var s = unescape(encodeURIComponent(str)), bytes = [], i;
+    for (i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i));
+    var n = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    var hi = Math.floor(n / 0x100000000), lo = n >>> 0;
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255, (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    var w = new Array(64);
+    for (var off = 0; off < bytes.length; off += 64) {
+      for (i = 0; i < 16; i++) w[i] = (bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3];
+      for (i = 16; i < 64; i++) w[i] = (w[i - 16] + (rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3)) + w[i - 7] + (rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10))) | 0;
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        var t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var out = '';
+    for (i = 0; i < 8; i++) { var v = H[i] >>> 0; out += ('00000000' + v.toString(16)).slice(-8); }
+    return out;
+  }
+  function unlocked() {
+    try { return localStorage.getItem(KEY) === HASH; } catch (e) { return false; }
+  }
+  var mask = null, sheet = null, input = null, errEl = null, lastFocus = null;
+  function build() {
+    mask = document.createElement('div');
+    mask.className = 'pw-mask';
+    sheet = document.createElement('div');
+    sheet.className = 'pw-sheet';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-label', '输入密码');
+    sheet.innerHTML = '<form class="pw-form">' +
+      '<h3>输入密码</h3>' +
+      '<p class="pw-sub">查看全部攻略需要密码</p>' +
+      '<input class="pw-input" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="密码" placeholder="密码">' +
+      '<p class="pw-err" role="alert"></p>' +
+      '<div class="pw-row"><button type="button" class="pw-cancel">取消</button><button type="submit" class="pw-ok">确定</button></div>' +
+      '</form>';
+    document.body.appendChild(mask);
+    document.body.appendChild(sheet);
+    input = sheet.querySelector('.pw-input');
+    errEl = sheet.querySelector('.pw-err');
+    if (document.documentElement.getAttribute('data-hub-num') === '1') {
+      input.setAttribute('inputmode', 'numeric');
+      input.setAttribute('pattern', '[0-9]*');
+    }
+    sheet.querySelector('.pw-cancel').addEventListener('click', close);
+    mask.addEventListener('click', close);
+    sheet.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (sha256(input.value) === HASH) {
+        try { localStorage.setItem(KEY, HASH); } catch (err) {}
+        location.href = link.getAttribute('href');
+        return;
+      }
+      errEl.textContent = '密码不对，再试一次';
+      if (input.select) input.select();
+    });
+  }
+  function close() {
+    if (!sheet) return;
+    sheet.classList.remove('on');
+    mask.classList.remove('on');
+    document.body.style.overflow = '';
+    setTimeout(function () {
+      sheet.hidden = true;
+      mask.hidden = true;
+    }, 240);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function open() {
+    if (!sheet) build();
+    lastFocus = document.activeElement;
+    errEl.textContent = '';
+    input.value = '';
+    sheet.hidden = false;
+    mask.hidden = false;
+    document.body.style.overflow = 'hidden';
+    void sheet.offsetHeight;
+    sheet.classList.add('on');
+    mask.classList.add('on');
+    input.focus();
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sheet && !sheet.hidden) close();
+  });
+  link.addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (unlocked()) return;
+    e.preventDefault();
+    open();
+  });
+})();
+
 /* 预算计算：单价、范围、选项都来自页面内嵌的 #budgetCfg（构建时由 budget.mjs 渲染） */
 (function () {
   var calc = document.getElementById('budget');
