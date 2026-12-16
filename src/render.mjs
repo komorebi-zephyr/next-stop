@@ -321,8 +321,11 @@ export function budgetTotals(B, st) {
 const UNIT_SUFFIX = { pax: '/人', car: '/车', 'room-night': '/间·晚', 'pax-day': '/人·天' };
 
 function budgetHint(B, st) {
+  const t = budgetTotals(B, st);
   return String(B.hint || '').replace(/\{\{([a-zA-Z0-9_-]+)\}\}/g, (m, id) => {
     if (id === 'pax') return `<span data-hint="pax">${st.pax}</span>`;
+    if (id === 'total') return `<span data-hint="total">${yuan(t.total)}</span>`;
+    if (id === 'per') return `<span data-hint="per">${yuan(t.per)}</span>`;
     const it = B.items.find(x => x.id === id);
     if (!it) return m;
     let unit = it.unit;

@@ -382,6 +382,8 @@ var GUIDE = document.documentElement.getAttribute('data-guide');
     });
     hintTokens.forEach(function (h) {
       if (h.id === 'pax') { h.out.textContent = state.pax; return; }
+      if (h.id === 'total') { h.out.textContent = fmt(total); return; }
+      if (h.id === 'per') { h.out.textContent = fmt(Math.round(total / state.pax)); return; }
       var it = B.items.filter(function (x) { return x.id === h.id; })[0];
       if (!it) return;
       var v = it.kind === 'fixed' ? it.amount : state[it.id];
