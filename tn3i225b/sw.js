@@ -1,5 +1,5 @@
 /* 庐山 · 元旦 2 天 · 全量预缓存。缓存名由构建按内容哈希生成，改内容自动失效 */
-const CACHE = 'lushan-f5368589';
+const CACHE = 'lushan-5d21bd3d';
 const CORE = [
   "./",
   "./index.html",

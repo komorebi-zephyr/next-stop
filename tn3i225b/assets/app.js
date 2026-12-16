@@ -122,9 +122,13 @@ var GUIDE = document.documentElement.getAttribute('data-guide');
 /* 地图选择弹层 */
 (function () {
   var sheet = null, mask = null, lastFocus = null;
-  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var isAndroid = /Android/i.test(navigator.userAgent);
-  var isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+  var ua = navigator.userAgent;
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isWeChat = /MicroMessenger/i.test(ua);
+  /* 荣耀/华为等国产浏览器 UA 有的不带 Android，补平台和触屏判断 */
+  var isAndroid = /Android|HarmonyOS|OpenHarmony|HONOR|HonorBrowser|HuaweiBrowser/i.test(ua)
+    || (navigator.userAgentData && /Android/i.test(navigator.userAgentData.platform || ''))
+    || (!isIOS && 'ontouchstart' in window && /Linux/i.test(navigator.platform || ''));
   function urlAmap(q, city) {
     return 'https://uri.amap.com/search?keyword=' + encodeURIComponent(q) + '&city=' + encodeURIComponent(city || '九江') + '&callnative=1';
   }
