@@ -346,6 +346,10 @@ var GUIDE = document.documentElement.getAttribute('data-guide');
   var lines = slice('[data-line]').map(function (el) {
     return { ids: el.getAttribute('data-line').split('+'), out: el.querySelector('b') };
   });
+  var hintTokens = slice('[data-hint]').map(function (el) {
+    return { id: el.getAttribute('data-hint'), out: el };
+  });
+  var suffix = { pax: '/人', car: '/车', 'room-night': '/间·晚', 'pax-day': '/人·天' };
   var steps = slice('[data-step]');
 
   function mult(unit) {
@@ -375,6 +379,13 @@ var GUIDE = document.documentElement.getAttribute('data-guide');
     });
     lines.forEach(function (l) {
       l.out.textContent = fmt(l.ids.reduce(function (n, id) { return n + each[id]; }, 0));
+    });
+    hintTokens.forEach(function (h) {
+      if (h.id === 'pax') { h.out.textContent = state.pax; return; }
+      var it = B.items.filter(function (x) { return x.id === h.id; })[0];
+      if (!it) return;
+      var v = it.kind === 'fixed' ? it.amount : state[it.id];
+      h.out.textContent = fmt(v) + (suffix[unitOf(it)] || '');
     });
     totalOut.textContent = total.toLocaleString('zh-CN');
     var per = Math.round(total / state.pax);

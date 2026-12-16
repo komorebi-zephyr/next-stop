@@ -318,6 +318,23 @@ export function budgetTotals(B, st) {
   return { each, total, per: Math.round(total / st.pax) };
 }
 
+const UNIT_SUFFIX = { pax: '/人', car: '/车', 'room-night': '/间·晚', 'pax-day': '/人·天' };
+
+function budgetHint(B, st) {
+  return String(B.hint || '').replace(/\{\{([a-zA-Z0-9_-]+)\}\}/g, (m, id) => {
+    if (id === 'pax') return `<span data-hint="pax">${st.pax}</span>`;
+    const it = B.items.find(x => x.id === id);
+    if (!it) return m;
+    let unit = it.unit;
+    if (it.kind === 'option') {
+      const picked = it.items.find(o => o.value === st[it.id]) || it.items[0];
+      if (picked.unit) unit = picked.unit;
+    }
+    const v = it.kind === 'fixed' ? it.amount : st[it.id];
+    return `<span data-hint="${id}">${yuan(v)}${UNIT_SUFFIX[unit] || ''}</span>`;
+  });
+}
+
 export function budgetCalc(B) {
   const st = budgetDefaults(B);
   const t = budgetTotals(B, st);
@@ -360,7 +377,7 @@ export function budgetCalc(B) {
       ${B.lines.map(l => `<div data-line="${l.sum.join('+')}"><span>${l.label}</span><b>${yuan(l.sum.reduce((n, id) => n + t.each[id], 0))}</b></div>`).join('\n      ')}
     </div>
   </div>
-  <p class="hint">${B.hint}</p>
+  <p class="hint">${budgetHint(B, st)}</p>
 </div>`;
 }
 

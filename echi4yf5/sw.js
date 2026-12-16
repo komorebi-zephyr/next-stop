@@ -1,5 +1,5 @@
 /* 惠州 · 元旦 2 天 · 全量预缓存。缓存名由构建按内容哈希生成，改内容自动失效 */
-const CACHE = 'huizhou-3dbaa423';
+const CACHE = 'huizhou-417f023b';
 const CORE = [
   "./",
   "./index.html",
