@@ -1,5 +1,5 @@
 /* 呼伦贝尔 · 元旦 5 天 · 全量预缓存。缓存名由构建按内容哈希生成，改内容自动失效 */
-const CACHE = 'hulunbuir-e8d07bfa';
+const CACHE = 'hulunbuir-00819653';
 const CORE = [
   "./",
   "./index.html",

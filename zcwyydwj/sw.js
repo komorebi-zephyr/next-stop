@@ -1,5 +1,5 @@
 /* 清远 · 元旦 2 天 · 全量预缓存。缓存名由构建按内容哈希生成，改内容自动失效 */
-const CACHE = 'qingyuan-a1287c76';
+const CACHE = 'qingyuan-08f336dd';
 const CORE = [
   "./",
   "./index.html",

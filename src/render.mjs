@@ -357,7 +357,7 @@ export function budgetCalc(B) {
     <p class="pp">人均 <b data-out="per">${yuan(t.per)}</b></p>
     ${capLine}
     <div class="lines">
-      ${B.lines.map(l => `<div><span>${l.label}</span><b data-line="${l.sum.join('+')}">${yuan(l.sum.reduce((n, id) => n + t.each[id], 0))}</b></div>`).join('\n      ')}
+      ${B.lines.map(l => `<div data-line="${l.sum.join('+')}"><span>${l.label}</span><b>${yuan(l.sum.reduce((n, id) => n + t.each[id], 0))}</b></div>`).join('\n      ')}
     </div>
   </div>
   <p class="hint">${B.hint}</p>
