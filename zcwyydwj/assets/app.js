@@ -123,6 +123,7 @@ var GUIDE = document.documentElement.getAttribute('data-guide');
 (function () {
   var sheet = null, mask = null, lastFocus = null;
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(navigator.userAgent);
   var isWeChat = /MicroMessenger/i.test(navigator.userAgent);
   function urlAmap(q, city) {
     return 'https://uri.amap.com/search?keyword=' + encodeURIComponent(q) + '&city=' + encodeURIComponent(city || '九江') + '&callnative=1';
@@ -187,8 +188,12 @@ var GUIDE = document.documentElement.getAttribute('data-guide');
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     var q = a.getAttribute('data-q');
-    if (isIOS && !isWeChat) {
+    if (!isWeChat && isIOS) {
       location.href = urlApple(q);
+      return;
+    }
+    if (!isWeChat && isAndroid) {
+      location.href = urlAmap(q, a.getAttribute('data-city'));
       return;
     }
     open(a.getAttribute('data-name') || q, q, a.getAttribute('data-city'));

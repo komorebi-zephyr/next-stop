@@ -1,5 +1,5 @@
 /* 河源 · 元旦 2 天 · 全量预缓存。缓存名由构建按内容哈希生成，改内容自动失效 */
-const CACHE = 'heyuan-e160e03d';
+const CACHE = 'heyuan-20a9595f';
 const CORE = [
   "./",
   "./index.html",
